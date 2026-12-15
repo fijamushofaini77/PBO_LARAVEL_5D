@@ -19,7 +19,6 @@ use App\Models\SymptomLog;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -28,20 +27,17 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // 0. Akun awal (admin dan pengguna)
+        $this->call(UserSeeder::class);
+
         // 1. Seed Master Periode (Modul Perkuliahan)
         $this->call(PeriodeSeeder::class);
 
         // 2. Seed Master Gejala (SymptomSeeder)
         $this->call(SymptomSeeder::class);
 
-        // 3. User Admin: Fija Mushofaini (2410010375)
-        $user = User::updateOrCreate(
-            ['email' => 'fijamushofaini77@gmail.com'],
-            [
-                'name' => 'Fija Mushofaini',
-                'password' => Hash::make('password'),
-            ]
-        );
+        // 3. Data contoh milik akun admin Fija Mushofaini (2410010375)
+        $user = User::where('email', 'fijamushofaini77@gmail.com')->firstOrFail();
 
         // 4. Profil User
         Profile::updateOrCreate(

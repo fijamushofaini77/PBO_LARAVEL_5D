@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Enums\FlowLevel;
 use App\Models\Cycle;
 use App\Models\PeriodLog;
-use App\Models\User;
 use App\Services\CyclePredictionService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +19,7 @@ class CycleController extends Controller
 
     public function index(): View
     {
-        $user = User::first() ?? User::factory()->create();
+        $user = auth()->user();
         $cycles = Cycle::where('user_id', $user->id)
             ->with('periodLogs')
             ->orderBy('start_date', 'desc')
@@ -36,7 +35,7 @@ class CycleController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $user = User::first() ?? User::factory()->create();
+        $user = auth()->user();
 
         $request->validate([
             'start_date' => ['required', 'date'],

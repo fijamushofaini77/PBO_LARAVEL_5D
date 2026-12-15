@@ -1,3 +1,5 @@
+<p align="center"><img src="public/logo.svg" alt="Red Menstruasi" width="96"></p>
+
 # Red Menstruasi — Admin Dashboard
 
 > **PBO Laravel** — Aplikasi pencatatan & monitoring siklus menstruasi dengan dashboard admin interaktif berbasis pink design system.
@@ -7,8 +9,8 @@
 | **Mahasiswa** | Fija Mushofaini |
 | **NPM** | 2410010375 |
 | **Kelas** | TI 5D REG BJB |
-| **Phase** | P01: CRUD Dashboard Admin + Tabel Periode |
-| **Status** | ✅ Done (2026-11-01) |
+| **Phase** | P01 sampai P10 |
+| **Status** | ✅ Modul 1 sampai 10 selesai (diperbarui 2026-12-15) |
 | **Fork / branch** | [fijamushofaini77/PBO_LARAVEL_5D](https://github.com/fijamushofaini77/PBO_LARAVEL_5D) · [`feature/red-menstruasi`](https://github.com/fijamushofaini77/PBO_LARAVEL_5D/tree/feature/red-menstruasi) |
 
 ---
@@ -17,10 +19,10 @@
 
 **Red Menstruasi** adalah aplikasi admin berbasis Laravel untuk mengelola data siklus menstruasi. Dibangun dengan:
 
-- **Backend:** Laravel 11, Eloquent ORM, MySQL (`pbo_laravel_5d`)
-- **Frontend:** Tailwind CSS v4, Alpine.js v3, shadcn/ui pattern (dashboard-01 + sidebar-07)
-- **Design:** Pink/rose theme — Stop Slop AI (no generic purple/blue gradients)
-- **Font:** Plus Jakarta Sans 400/500
+- **Backend:** Laravel 13, PHP 8.3+, Eloquent ORM, SQLite (bisa diganti MySQL), laravel-dompdf untuk laporan PDF
+- **Frontend:** Tailwind CSS v4, Alpine.js v3, ikon [Lucide](https://lucide.dev/), pola shadcn/ui dashboard-01 (sidebar inset)
+- **Design:** Tema pink/rose, diaudit dengan [unslop-ui](https://github.com/felipebasurto/unslop-ui) agar tidak terlihat dibuat AI
+- **Font:** Inter 400/500/600
 
 ---
 
@@ -34,7 +36,33 @@
 | J4 | Layout shadcn sidebar-07: collapsible desktop (Ctrl+B), mobile drawer, command palette (Ctrl+K) | ✅ Done |
 | J5 | Dashboard interaktif: stat cards, cycle explorer 28 hari, quick logger (mood + flow + symptom) | ✅ Done |
 | J6 | CRUD views: `periode/`, `cycles/`, `symptoms/`, `medications/`, `reminders/` | ✅ Done |
-| J7 | Feature tests: 28 passed, 80 assertions | ✅ Done |
+| J7 | Feature tests periode dan halaman utama | ✅ Done |
+| J8 | Perombakan UI ke gaya dashboard-01: sidebar inset, kartu statistik, grafik intensitas aliran haid, font Inter, ikon Lucide dengan animasi hover | ✅ Done |
+| J9 | Perbaikan responsif: sidebar mobile, kelas tombol dan input yang belum terdefinisi, tabel dan form di layar kecil | ✅ Done |
+| J10 | Audit unslop-ui untuk layout, dashboard, dan seluruh view CRUD | ✅ Done |
+| J11 | Login, level `admin` dan `pengguna`, middleware `CekLevel`, kelola pengguna (modul 10) | ✅ Done |
+| J12 | Laporan PDF periode dan gejala dengan laravel-dompdf (modul 6 dan 7) | ✅ Done |
+| J13 | Radiobutton status obat (modul 9), dropdown kustom, dan toast notifikasi desktop | ✅ Done |
+| J14 | Logo baru (`public/logo.svg`) di sidebar, login, favicon, dan README | ✅ Done |
+
+---
+
+## Progress Modul
+
+| Pertemuan | Topik | Status |
+|---|---|---|
+| 1 | Pengenalan Laravel dan rencana perkuliahan | ✅ |
+| 2 | Instalasi dan struktur proyek | ✅ |
+| 3 | Koneksi database, migration, seeder | ✅ |
+| 4 | Template admin | ✅ Diganti layout Blade bergaya shadcn dashboard-01 |
+| 5 | CRUD Periode | ✅ |
+| 6 | Laporan PDF | ✅ Memakai laravel-dompdf, bukan spipu/html2pdf (lihat catatan) |
+| 7 | CRUD kedua dan cetak PDF | ✅ Master Gejala |
+| 8 | UTS | Tidak ada kode |
+| 9 | Combobox, combobox dari tabel lain, radiobutton | ✅ |
+| 10 | Login, level pengguna, halaman admin | ✅ |
+
+**Catatan:** `spipu/html2pdf` tidak bisa dipasang karena dependensinya, `tecnickcom/tcpdf`, terkena advisory keamanan PKSA-2q83-1815-s24b dan belum ada rilis html2pdf yang mendukung TCPDF 7. Laporan memakai `barryvdh/laravel-dompdf`. Kop dan nomor halaman dibuat dengan CSS, nomor halaman tampil sebagai "Halaman N" tanpa jumlah total, dan tidak ada QR code.
 
 ---
 
@@ -50,16 +78,13 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Edit `.env` sesuaikan koneksi MySQL:
+Secara bawaan `.env.example` memakai SQLite, jadi tidak perlu MySQL. Buat berkas database lalu lanjut:
 
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=pbo_laravel_5d
-DB_USERNAME=root
-DB_PASSWORD=rahasia123
+```bash
+touch database/database.sqlite
 ```
+
+Untuk MySQL, ubah `DB_CONNECTION` dan `DB_*` di `.env`.
 
 ```bash
 # 3. Migrate & seed database
@@ -72,7 +97,28 @@ npm run build
 php artisan serve
 ```
 
-Buka `http://localhost:8000` — dashboard langsung tampil dengan data seeder.
+Buka `http://localhost:8000`. Anda diarahkan ke halaman login. Akun awal (admin dan pengguna) dibuat oleh `database/seeders/UserSeeder.php`; ganti password-nya sebelum aplikasi dipakai di luar komputer sendiri.
+
+---
+
+## Pemetaan Modul SIMTIKUM ke Red Menstruasi
+
+Aplikasi ini mengikuti [seri Laravel SIMTIKUM](https://mirzayogy.github.io/blog/2026-09-15-laravel-simtikum-1) pertemuan 1 sampai 10. Studi kasusnya diganti dari praktikum ke pencatatan siklus menstruasi.
+
+| Pertemuan | Materi modul | Di proyek ini |
+|---|---|---|
+| 1-2 | Pengenalan, instalasi, struktur proyek | Proyek Laravel, dijalankan dengan `php artisan serve` |
+| 3 | Koneksi database, migration, seeder | Tabel `periode`, `cycles`, `symptoms`, dan lainnya beserta seeder |
+| 4 | Template admin (AdminLTE) | Layout Blade bergaya shadcn dashboard-01 (sidebar inset, header, Tailwind v4, Alpine.js) |
+| 5 | CRUD Periode | `PeriodeController`, view `periode/*`, validasi, konfirmasi hapus |
+| 6 | Laporan PDF | `PeriodeController::cetak`, view `periode/cetak`, route `/laporan/periode` |
+| 7 | CRUD kedua dan cetak PDF (Program Studi) | Master Gejala (`symptoms`) sebagai padanannya, laporan di `/laporan/gejala` |
+| 8 | UTS | Tidak ada kode |
+| 9 | Combobox, combobox dari tabel lain, radiobutton | Combobox tetap (jenis obat, kategori gejala, tipe pengingat), combobox dari tabel `medications` di form pengingat, radiobutton status konsumsi obat |
+| 10 | Login, level pengguna, halaman admin | `AuthController`, middleware `CekLevel` (`level:admin`), kelola pengguna di `/user`. Level: `admin` dan `pengguna` |
+
+Tidak ada halaman pendaftaran. Akun baru dibuat admin di menu Pengguna.
+
 
 ---
 
@@ -119,10 +165,11 @@ tests/Feature/
 ```
 php artisan test --compact
 
-Tests:      28 passed
-Assertions: 80 passed
-Duration:   ~236ms
+Tests:      47 passed
+Assertions: 130 passed
 ```
+
+Cakupan: CRUD periode, halaman utama, login dan logout, pembatasan level, kelola pengguna, laporan PDF, dan radiobutton status obat.
 
 ---
 

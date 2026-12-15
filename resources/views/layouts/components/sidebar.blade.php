@@ -1,146 +1,123 @@
-{{-- Sidebar Block 07 (shadcn/ui sidebar-07 style with desktop collapse support & pink theme) --}}
+{{-- Sidebar (shadcn dashboard-01: variant="inset", collapsible="offcanvas", pink theme) --}}
+@php
+    $navMain = [
+        ['title' => 'Dashboard', 'icon' => 'layout-dashboard', 'url' => route('dashboard'), 'active' => request()->routeIs('dashboard')],
+        ['title' => 'Siklus & Log Haid', 'icon' => 'refresh-cw', 'url' => route('cycles.index'), 'active' => request()->routeIs('cycles.*')],
+        ['title' => 'Jadwal Pengingat', 'icon' => 'alarm-clock', 'url' => route('reminders.index'), 'active' => request()->routeIs('reminders.*')],
+    ];
+
+    $navMaster = [
+        ['title' => 'Periode', 'icon' => 'calendar', 'url' => route('periode.index'), 'active' => request()->routeIs('periode.*')],
+        ['title' => 'Master Gejala', 'icon' => 'activity', 'url' => route('symptoms.index'), 'active' => request()->routeIs('symptoms.*')],
+        ['title' => 'Obat & Suplemen', 'icon' => 'pill', 'url' => route('medications.index'), 'active' => request()->routeIs('medications.*')],
+    ];
+
+    $navAdmin = [
+        ['title' => 'Pengguna', 'icon' => 'users', 'url' => route('user.index'), 'active' => request()->routeIs('user.*')],
+    ];
+
+    $navLaporan = [
+        ['title' => 'Laporan periode', 'url' => route('laporan.periode')],
+        ['title' => 'Laporan gejala', 'url' => route('laporan.gejala')],
+    ];
+
+    $itemBase = 'flex h-8 w-full items-center gap-2 rounded-md px-2 text-sm outline-none transition-colors';
+    $itemActive = 'bg-rose-100/80 font-medium text-rose-700';
+    $itemIdle = 'text-zinc-700 hover:bg-rose-50 hover:text-rose-700';
+@endphp
+
 <aside id="app-sidebar"
-       class="fixed inset-y-0 left-0 z-50 bg-white border-r border-[#fed7dc] flex flex-col justify-between transition-all duration-200 ease-in-out select-none shadow-none"
-       :class="{
-           'w-64': sidebarExpanded,
-           'w-20': !sidebarExpanded,
-           'translate-x-0': mobileSidebarOpen,
-           '-translate-x-full md:translate-x-0': !mobileSidebarOpen
-       }">
+       class="fixed inset-y-0 left-0 z-50 flex w-(--sidebar-width) -translate-x-full flex-col bg-[#fbf4f5] text-zinc-800 transition-transform duration-200 ease-linear select-none max-md:border-r max-md:border-[#f3e3e6]"
+       :class="[mobileSidebarOpen ? 'translate-x-0' : '', sidebarExpanded ? 'md:translate-x-0' : '']">
 
-    <div class="flex flex-col h-full overflow-hidden">
-        {{-- ========================================== --}}
-        {{-- 1. Workspace Switcher Header (sidebar-07) --}}
-        {{-- ========================================== --}}
-        <div class="h-16 flex items-center border-b border-[#fed7dc]/80 px-3">
-            <div class="w-full flex items-center rounded-[18px] p-2"
-                 :class="!sidebarExpanded ? 'justify-center' : ''">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-9 h-9 rounded-2xl bg-[#f43f5e] text-white flex items-center justify-center font-bold text-sm shrink-0">
-                        <i class="bi bi-droplet-half"></i>
-                    </div>
-                    <div class="flex flex-col min-w-0" x-show="sidebarExpanded" x-cloak>
-                        <span class="text-xs font-semibold text-[#14140f] truncate tracking-tight">
-                            Red Menstruasi
-                        </span>
-                        <span class="text-[10px] text-[#6e6e64] truncate">TI 5D &bull; 2410010375</span>
-                    </div>
-                </div>
+    {{-- SidebarHeader --}}
+    <div class="flex flex-col gap-2 p-2">
+        <a href="{{ route('dashboard') }}" class="flex h-12 items-center gap-2 rounded-md p-1.5 hover:bg-rose-50">
+            <img src="{{ asset('logo.svg') }}" alt="" class="size-8 rounded-lg">
+            <span class="truncate text-base font-semibold">Red Menstruasi</span>
+        </a>
+    </div>
+
+    {{-- SidebarContent --}}
+    <div class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
+        {{-- NavMain: Quick Create + menu utama --}}
+        <div class="flex flex-col gap-2 p-2">
+            <div class="flex items-center gap-2">
+                <a href="{{ route('cycles.create') }}"
+                   class="flex h-8 min-w-8 flex-1 items-center gap-2 rounded-md bg-[#f43f5e] px-2 text-sm font-medium text-white transition-colors hover:bg-[#e11d48]">
+                    <i data-lucide="circle-plus" class="size-4 lu-anim lu-pop"></i>
+                    <span>Catat Siklus</span>
+                </a>
             </div>
+
+            <nav class="flex flex-col gap-1">
+                @foreach ($navMain as $item)
+                    <a href="{{ $item['url'] }}" class="{{ $itemBase }} {{ $item['active'] ? $itemActive : $itemIdle }}">
+                        <i data-lucide="{{ $item['icon'] }}" class="size-4"></i>
+                        <span class="truncate">{{ $item['title'] }}</span>
+                    </a>
+                @endforeach
+            </nav>
         </div>
 
-        {{-- ========================================== --}}
-        {{-- 2. Navigation Groups (sidebar-07) --}}
-        {{-- ========================================== --}}
-        <div class="flex-1 overflow-y-auto px-3 py-4 space-y-5">
-            {{-- Search Quick Filter Button --}}
-            <div x-show="sidebarExpanded" x-cloak>
-                <button type="button"
-                        @click="searchOpen = true"
-                        class="w-full flex items-center justify-between px-3 py-2 text-xs text-zinc-400 bg-[#fcf6f7] hover:bg-rose-50 border border-[#fed7dc] rounded-xl transition-all">
-                    <div class="flex items-center gap-2">
-                        <i class="bi bi-search text-xs"></i>
-                        <span>Cari menu...</span>
-                    </div>
-                    <span class="px-1.5 py-0.5 rounded bg-white text-[10px] font-mono border border-[#fed7dc] text-zinc-500">⌘K</span>
+        {{-- NavDocuments: Data Master --}}
+        <div class="flex flex-col p-2">
+            <div class="flex h-8 items-center px-2 text-xs font-medium text-zinc-500">Data Master</div>
+            <nav class="flex flex-col gap-1">
+                @foreach ($navMaster as $item)
+                    <a href="{{ $item['url'] }}" class="{{ $itemBase }} {{ $item['active'] ? $itemActive : $itemIdle }}">
+                        <i data-lucide="{{ $item['icon'] }}" class="size-4"></i>
+                        <span class="truncate">{{ $item['title'] }}</span>
+                    </a>
+                @endforeach
+            </nav>
+        </div>
+
+
+        <div class="flex flex-col p-2">
+            <div class="flex h-8 items-center px-2 text-xs font-medium text-zinc-500">Laporan</div>
+            <nav class="flex flex-col gap-1">
+                @foreach ($navLaporan as $item)
+                    <a href="{{ $item['url'] }}" target="_blank" rel="noopener" class="{{ $itemBase }} {{ $itemIdle }}">
+                        <i data-lucide="file-text" class="size-4"></i>
+                        <span class="truncate">{{ $item['title'] }}</span>
+                    </a>
+                @endforeach
+            </nav>
+        </div>
+
+        @if (auth()->user()->isAdmin())
+            <div class="flex flex-col p-2">
+                <div class="flex h-8 items-center px-2 text-xs font-medium text-zinc-500">Pengaturan</div>
+                <nav class="flex flex-col gap-1">
+                    @foreach ($navAdmin as $item)
+                        <a href="{{ $item['url'] }}" class="{{ $itemBase }} {{ $item['active'] ? $itemActive : $itemIdle }}">
+                            <i data-lucide="{{ $item['icon'] }}" class="size-4"></i>
+                            <span class="truncate">{{ $item['title'] }}</span>
+                        </a>
+                    @endforeach
+                </nav>
+            </div>
+        @endif
+    </div>
+
+    {{-- SidebarFooter: identitas pengguna dan tombol keluar --}}
+    <div class="p-2">
+        <div class="flex h-12 items-center gap-2 p-2">
+            <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-rose-200 text-xs font-semibold text-rose-800">
+                {{ \Illuminate\Support\Str::of(auth()->user()->name)->explode(' ')->take(2)->map(fn ($k) => \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($k, 0, 1)))->implode('') }}
+            </span>
+            <span class="grid min-w-0 flex-1 text-left text-sm leading-tight">
+                <span class="truncate font-medium">{{ auth()->user()->name }}</span>
+                <span class="truncate text-xs text-zinc-500">{{ ucfirst(auth()->user()->level) }}</span>
+            </span>
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="flex size-8 items-center justify-center rounded-md text-zinc-600 transition-colors hover:bg-rose-50 hover:text-rose-700" title="Keluar">
+                    <i data-lucide="log-out" class="size-4"></i>
+                    <span class="sr-only">Keluar</span>
                 </button>
-            </div>
-
-            {{-- Group 1: Utama --}}
-            <div class="space-y-1">
-                <div x-show="sidebarExpanded" x-cloak class="px-2 pb-1 eyebrow-label text-[10px]">
-                    Platform
-                </div>
-                <a href="{{ route('dashboard') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all group relative {{ request()->routeIs('dashboard') || request()->is('/') ? 'bg-[#f43f5e] text-white font-medium' : 'text-[#14140f] hover:bg-[#fff1f2] hover:text-[#f43f5e]' }}"
-                   :class="!sidebarExpanded ? 'justify-center' : ''"
-                   :title="!sidebarExpanded ? 'Dashboard Siklus' : ''">
-                    <i class="bi bi-grid-1x2 text-sm"></i>
-                    <span x-show="sidebarExpanded" x-cloak>Dashboard Siklus</span>
-                </a>
-            </div>
-
-            {{-- Group 2: Data Master (Collapsible Treeview) --}}
-            <div class="space-y-1" x-data="{ openMaster: true }">
-                <div class="flex items-center justify-between px-2 pb-1 cursor-pointer select-none"
-                     @click="openMaster = !openMaster"
-                     x-show="sidebarExpanded" x-cloak>
-                    <span class="eyebrow-label text-[10px]">Data Master</span>
-                    <i class="bi bi-chevron-right text-[10px] text-zinc-400 transition-transform duration-200"
-                       :class="{ 'rotate-90': openMaster }"></i>
-                </div>
-
-                <div class="space-y-1" x-show="!sidebarExpanded || openMaster">
-                    {{-- Periode --}}
-                    <a href="{{ route('periode.index') }}"
-                       class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all group {{ request()->routeIs('periode.*') ? 'bg-rose-100 text-rose-900 font-medium border border-rose-200' : 'text-[#14140f] hover:bg-[#fff1f2] hover:text-[#f43f5e]' }}"
-                       :class="!sidebarExpanded ? 'justify-center' : 'justify-between'"
-                       :title="!sidebarExpanded ? 'Master Periode' : ''">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <i class="bi bi-calendar3 text-sm {{ request()->routeIs('periode.*') ? 'text-rose-600' : 'text-zinc-500' }}"></i>
-                            <span x-show="sidebarExpanded" x-cloak>Periode</span>
-                        </div>
-                        <span x-show="sidebarExpanded" x-cloak class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-rose-200 text-rose-800">
-                            CRUD
-                        </span>
-                    </a>
-
-                    {{-- Siklus & Log Haid --}}
-                    <a href="{{ route('cycles.index') }}"
-                       class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all group {{ request()->routeIs('cycles.*') ? 'bg-rose-100 text-rose-900 font-medium border border-rose-200' : 'text-[#14140f] hover:bg-[#fff1f2] hover:text-[#f43f5e]' }}"
-                       :class="!sidebarExpanded ? 'justify-center' : ''"
-                       :title="!sidebarExpanded ? 'Siklus & Log Haid' : ''">
-                        <i class="bi bi-arrow-repeat text-sm {{ request()->routeIs('cycles.*') ? 'text-rose-600' : 'text-zinc-500' }}"></i>
-                        <span x-show="sidebarExpanded" x-cloak>Siklus & Log Haid</span>
-                    </a>
-
-                    {{-- Master Gejala --}}
-                    <a href="{{ route('symptoms.index') }}"
-                       class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all group {{ request()->routeIs('symptoms.*') ? 'bg-rose-100 text-rose-900 font-medium border border-rose-200' : 'text-[#14140f] hover:bg-[#fff1f2] hover:text-[#f43f5e]' }}"
-                       :class="!sidebarExpanded ? 'justify-center' : ''"
-                       :title="!sidebarExpanded ? 'Master Gejala' : ''">
-                        <i class="bi bi-activity text-sm {{ request()->routeIs('symptoms.*') ? 'text-rose-600' : 'text-zinc-500' }}"></i>
-                        <span x-show="sidebarExpanded" x-cloak>Master Gejala</span>
-                    </a>
-
-                    {{-- Obat & Suplemen --}}
-                    <a href="{{ route('medications.index') }}"
-                       class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all group {{ request()->routeIs('medications.*') ? 'bg-rose-100 text-rose-900 font-medium border border-rose-200' : 'text-[#14140f] hover:bg-[#fff1f2] hover:text-[#f43f5e]' }}"
-                       :class="!sidebarExpanded ? 'justify-center' : ''"
-                       :title="!sidebarExpanded ? 'Obat & Suplemen' : ''">
-                        <i class="bi bi-capsule text-sm {{ request()->routeIs('medications.*') ? 'text-rose-600' : 'text-zinc-500' }}"></i>
-                        <span x-show="sidebarExpanded" x-cloak>Obat & Suplemen</span>
-                    </a>
-                </div>
-            </div>
-
-            {{-- Group 3: Pengingat & Integrasi MySQL --}}
-            <div class="space-y-1">
-                <div x-show="sidebarExpanded" x-cloak class="px-2 pb-1 eyebrow-label text-[10px]">
-                    Fitur & Database
-                </div>
-                <a href="{{ route('reminders.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all group {{ request()->routeIs('reminders.*') ? 'bg-rose-100 text-rose-900 font-medium border border-rose-200' : 'text-[#14140f] hover:bg-[#fff1f2] hover:text-[#f43f5e]' }}"
-                   :class="!sidebarExpanded ? 'justify-center' : ''"
-                   :title="!sidebarExpanded ? 'Jadwal Pengingat' : ''">
-                    <i class="bi bi-alarm text-sm {{ request()->routeIs('reminders.*') ? 'text-rose-600' : 'text-zinc-500' }}"></i>
-                    <span x-show="sidebarExpanded" x-cloak>Jadwal Pengingat</span>
-                </a>
-
-                {{-- phpMyAdmin Link --}}
-                <a href="http://localhost:8081" target="_blank" rel="noopener noreferrer"
-                   class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-emerald-800 hover:bg-emerald-50 transition-all group"
-                   :class="!sidebarExpanded ? 'justify-center' : 'justify-between'"
-                   :title="!sidebarExpanded ? 'phpMyAdmin' : ''">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <i class="bi bi-database-check text-sm text-emerald-600"></i>
-                        <span x-show="sidebarExpanded" x-cloak>phpMyAdmin</span>
-                    </div>
-                    <i class="bi bi-box-arrow-up-right text-[10px] text-zinc-400 group-hover:text-emerald-700"
-                       x-show="sidebarExpanded" x-cloak></i>
-                </a>
-            </div>
+            </form>
         </div>
-
     </div>
 </aside>

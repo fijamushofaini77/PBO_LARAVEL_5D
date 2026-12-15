@@ -1,19 +1,18 @@
 <!DOCTYPE html>
-<html lang="id" class="h-full bg-[#fdfafb]">
+<html lang="id" class="h-full bg-[#fbf4f5]">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Red Menstruasi') }} — Dashboard Admin</title>
+    <link rel="icon" href="{{ asset('logo.svg') }}" type="image/svg+xml">
+    <title>@hasSection('header_title')@yield('header_title') - @endif{{ config('app.name', 'Red Menstruasi') }}</title>
 
     {{-- Fonts per docs/design --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 
-    {{-- Bootstrap Icons for Compatibility with Lecturer's Module --}}
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     {{-- AlpineJS for Snappy UI Interactivity --}}
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
@@ -23,9 +22,9 @@
 
     <style>
         body {
-            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+            font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
             color: #14140f;
-            background-color: #fdfafb;
+            background-color: #fbf4f5;
         }
         [x-cloak] { display: none !important; }
     </style>
@@ -46,8 +45,8 @@
       @keydown.window.cmd.k.prevent="searchOpen = !searchOpen"
       @keydown.escape.window="searchOpen = false; mobileSidebarOpen = false">
 
-    <div class="min-h-full flex flex-col">
-        {{-- Sidebar Component (shadcn sidebar-07 style with desktop collapse support) --}}
+    <div class="min-h-full flex flex-col" style="--sidebar-width: 18rem; --header-height: 3rem;">
+        {{-- Sidebar Component (shadcn dashboard-01: inset variant, offcanvas collapse) --}}
         @include('layouts.components.sidebar')
 
         {{-- Mobile Overlay Backdrop --}}
@@ -63,14 +62,17 @@
              class="fixed inset-0 z-40 bg-zinc-900/40 backdrop-blur-xs md:hidden"></div>
 
         {{-- Main Page Shell --}}
-        <div class="flex-1 flex flex-col transition-all duration-200 ease-in-out"
-             :class="sidebarExpanded ? 'md:pl-64' : 'md:pl-20'">
+        <div class="flex-1 flex flex-col min-w-0 transition-[padding] duration-200 ease-linear md:p-2"
+             :class="sidebarExpanded ? 'md:pl-(--sidebar-width)' : ''">
 
-            {{-- Top Header (shadcn dashboard-01 top bar) --}}
+          {{-- SidebarInset: kartu putih membulat di atas latar sidebar --}}
+          <div class="flex flex-1 flex-col bg-white md:rounded-xl md:border md:border-[#f3e3e6] md:shadow-xs">
+
+            {{-- Top Header (shadcn dashboard-01 SiteHeader) --}}
             @include('layouts.components.header')
 
             {{-- Main Content Canvas --}}
-            <main class="flex-1 p-5 md:p-8 max-w-[1320px] w-full mx-auto space-y-6">
+            <main class="flex-1 w-full space-y-6 px-4 py-4 lg:px-6 md:py-6">
                 {{-- Breadcrumb Area --}}
                 @hasSection('breadcrumb')
                     <div class="mb-2">
@@ -80,35 +82,19 @@
 
                 {{-- Global Flash Alerts per docs/design --}}
                 @if (session('success'))
-                    <div class="p-4 rounded-[20px] bg-emerald-50/90 border border-emerald-200 text-emerald-900 flex items-center justify-between" role="alert">
-                        <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm shrink-0">
-                                <i class="bi bi-check-lg"></i>
-                            </span>
-                            <div>
-                                <h4 class="text-xs font-semibold uppercase tracking-wider text-emerald-900">Operasi Sukses</h4>
-                                <p class="text-xs text-emerald-800">{{ session('success') }}</p>
-                            </div>
-                        </div>
+                    <div class="p-4 md:hidden rounded-lg bg-emerald-50/90 border border-emerald-200 text-emerald-900 flex items-center justify-between" role="alert">
+                        <p class="text-sm text-emerald-800">{{ session('success') }}</p>
                         <button type="button" onclick="this.parentElement.remove()" class="text-emerald-600 hover:text-emerald-900 p-1.5 rounded-lg" aria-label="Tutup">
-                            <i class="bi bi-x-lg text-xs"></i>
+                            <i data-lucide="x" class="size-3.5"></i>
                         </button>
                     </div>
                 @endif
 
                 @if (session('error'))
-                    <div class="p-4 rounded-[20px] bg-rose-50/90 border border-rose-200 text-rose-900 flex items-center justify-between" role="alert">
-                        <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-sm shrink-0">
-                                <i class="bi bi-exclamation-triangle"></i>
-                            </span>
-                            <div>
-                                <h4 class="text-xs font-semibold uppercase tracking-wider text-rose-900">Peringatan</h4>
-                                <p class="text-xs text-rose-800">{{ session('error') }}</p>
-                            </div>
-                        </div>
+                    <div class="p-4 md:hidden rounded-lg bg-rose-50/90 border border-rose-200 text-rose-900 flex items-center justify-between" role="alert">
+                        <p class="text-sm text-rose-800">{{ session('error') }}</p>
                         <button type="button" onclick="this.parentElement.remove()" class="text-rose-600 hover:text-rose-900 p-1.5 rounded-lg" aria-label="Tutup">
-                            <i class="bi bi-x-lg text-xs"></i>
+                            <i data-lucide="x" class="size-3.5"></i>
                         </button>
                     </div>
                 @endif
@@ -116,6 +102,7 @@
                 {{-- Yield View Content --}}
                 @yield('content')
             </main>
+          </div>
         </div>
     </div>
 
@@ -144,36 +131,34 @@
              x-transition:leave="ease-in duration-150"
              x-transition:leave-start="opacity-100 scale-100"
              x-transition:leave-end="opacity-0 scale-95"
-             class="relative w-full max-w-lg bg-white rounded-[24px] border border-[#fed7dc] shadow-2xl overflow-hidden"
+             class="relative w-full max-w-lg bg-white rounded-xl border border-[#f3e3e6] shadow-lg overflow-hidden"
              x-data="{
                  searchQuery: '',
                  items: [
-                     { title: 'Dashboard Siklus Menstruasi', desc: 'Halaman utama metrik & prediksi', url: '{{ route('dashboard') }}', tag: 'Utama' },
-                     { title: 'Master Periode (Modul 5)', desc: 'Tabel master data periode kuliah', url: '{{ route('periode.index') }}', tag: 'Modul 5' },
-                     { title: 'Tambah Periode Baru', desc: 'Form tambah data periode', url: '{{ route('periode.create') }}', tag: 'Form' },
-                     { title: 'Siklus & Log Haid', desc: 'Pencatatan tanggal awal-akhir siklus', url: '{{ route('cycles.index') }}', tag: 'Siklus' },
-                     { title: 'Catat Siklus Baru', desc: 'Mulai pencatatan siklus baru', url: '{{ route('cycles.create') }}', tag: 'Form' },
-                     { title: 'Master Gejala (Symptoms)', desc: 'Katalog keluhan & gejala fisik', url: '{{ route('symptoms.index') }}', tag: 'Master' },
-                     { title: 'Obat & Suplemen', desc: 'Daftar vitamin, obat & pereda nyeri', url: '{{ route('medications.index') }}', tag: 'Master' },
-                     { title: 'Jadwal Pengingat', desc: 'Notifikasi & alarm minum pil', url: '{{ route('reminders.index') }}', tag: 'Fitur' },
-                     { title: 'phpMyAdmin', desc: 'Buka panel database', url: 'http://localhost:8081', tag: 'External' }
+                     { title: 'Dashboard', url: '{{ route('dashboard') }}' },
+                     { title: 'Periode', url: '{{ route('periode.index') }}' },
+                     { title: 'Tambah periode', url: '{{ route('periode.create') }}' },
+                     { title: 'Siklus & log haid', url: '{{ route('cycles.index') }}' },
+                     { title: 'Catat siklus baru', url: '{{ route('cycles.create') }}' },
+                     { title: 'Master gejala', url: '{{ route('symptoms.index') }}' },
+                     { title: 'Obat & suplemen', url: '{{ route('medications.index') }}' },
+                     { title: 'Jadwal pengingat', url: '{{ route('reminders.index') }}' },
+                     { title: 'phpMyAdmin', url: 'http://localhost:8081' }
                  ],
                  get filteredItems() {
                      if (!this.searchQuery) return this.items;
                      return this.items.filter(item =>
-                         item.title.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
-                         item.desc.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
-                         item.tag.toLowerCase().includes(this.searchQuery.toLowerCase())
+                         item.title.toLowerCase().includes(this.searchQuery.toLowerCase())
                      );
                  }
              }">
 
             {{-- Input Bar --}}
             <div class="flex items-center px-4 border-b border-[#fed7dc]/80">
-                <i class="bi bi-search text-zinc-400 text-sm"></i>
+                <i data-lucide="search" class="size-4 text-zinc-400 lu-anim lu-pop"></i>
                 <input type="text"
                        x-model="searchQuery"
-                       placeholder="Ketik untuk mencari menu, aksi, atau tabel..."
+                       placeholder="Cari menu"
                        class="w-full px-3 py-3.5 text-xs text-[#14140f] placeholder-zinc-400 focus:outline-none"
                        autofocus>
                 <span class="px-2 py-0.5 rounded bg-zinc-100 text-zinc-500 text-[10px] font-mono">ESC</span>
@@ -183,25 +168,27 @@
             <div class="max-h-80 overflow-y-auto p-2 divide-y divide-zinc-50">
                 <template x-for="item in filteredItems" :key="item.url">
                     <a :href="item.url"
-                       class="flex items-center justify-between p-3 rounded-xl hover:bg-rose-50/70 group transition-colors">
-                        <div>
-                            <div class="text-xs font-semibold text-zinc-900 group-hover:text-rose-600 transition-colors" x-text="item.title"></div>
-                            <div class="text-[11px] text-zinc-500" x-text="item.desc"></div>
-                        </div>
-                        <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-zinc-100 group-hover:bg-rose-100 text-zinc-600 group-hover:text-rose-700 transition-colors" x-text="item.tag"></span>
-                    </a>
+                       class="block rounded-lg px-3 py-2 text-sm text-zinc-900 transition-colors hover:bg-rose-50 hover:text-rose-700"
+                       x-text="item.title"></a>
                 </template>
                 <div x-show="filteredItems.length === 0" class="py-8 text-center text-xs text-zinc-500">
                     Tidak ditemukan hasil untuk "<span x-text="searchQuery"></span>"
                 </div>
             </div>
 
-            {{-- Footer Hint --}}
-            <div class="p-3 bg-[#fdfafb] border-t border-[#fed7dc]/60 flex items-center justify-between text-[11px] text-zinc-400">
-                <span>Navigasi Cepat &bull; Red Menstruasi</span>
-                <span class="font-mono">PBO 2 TI 5D</span>
-            </div>
         </div>
     </div>
+    {{-- Toast desktop: pesan dari session dan galat validasi --}}
+    <div id="toast-root" aria-live="polite"></div>
+    <div id="flash-data" hidden
+         data-success="{{ session('success') }}"
+         data-error="{{ session('error') }}"
+         data-validation="{{ $errors->any() ? 'Periksa kembali isian formulir.' : '' }}"></div>
+
+    {{-- Lucide Icons (lucide.dev): semua <i data-lucide="..."> diubah menjadi SVG --}}
+    <script src="https://unpkg.com/lucide@1.91.0/dist/umd/lucide.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+    </script>
 </body>
 </html>

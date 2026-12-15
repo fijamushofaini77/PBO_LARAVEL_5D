@@ -2,30 +2,6 @@
 
 @section('header_title', 'Master Data Periode')
 
-@section('breadcrumb')
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-2">
-        <div>
-            <div class="eyebrow-label mb-1">Master Data</div>
-            <h1 class="text-2xl font-medium heading-display text-[#14140f] flex items-center gap-2.5">
-                <span>Master Data Periode</span>
-                <span class="text-xs px-3 py-0.5 rounded-full bg-[#fff1f2] text-[#f43f5e] font-medium border border-[#fecdd3]">
-                    Master Periode
-                </span>
-            </h1>
-            <p class="text-xs text-[#6e6e64] mt-0.5">Kelola data periode akademik untuk praktikum yang terhubung ke phpMyAdmin.</p>
-        </div>
-        <nav aria-label="breadcrumb">
-            <ol class="flex items-center gap-2 text-xs text-[#6e6e64]">
-                <li><a href="{{ route('dashboard') }}" class="hover:text-[#f43f5e] transition-colors">Dashboard</a></li>
-                <li class="text-zinc-300">/</li>
-                <li><span>Data Master</span></li>
-                <li class="text-zinc-300">/</li>
-                <li class="text-[#f43f5e] font-medium" aria-current="page">Periode</li>
-            </ol>
-        </nav>
-    </div>
-@endsection
-
 @section('content')
     <div class="space-y-4"
          x-data="{
@@ -42,29 +18,25 @@
         {{-- Card Container (rounded-[28px], tonal contrast per docs/design) --}}
         <div class="perk-card bg-white overflow-hidden">
             {{-- Header Toolbar with Search & Filter Pills --}}
-            <div class="p-6 border-b border-[#fed7dc]/80 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div class="p-6 border-b border-[#f3e3e6] flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div class="flex items-center gap-3">
-                    <span class="w-10 h-10 rounded-2xl bg-rose-50 text-[#f43f5e] flex items-center justify-center text-base">
-                        <i class="bi bi-calendar3"></i>
-                    </span>
                     <div>
                         {{-- Sesuai Latihan Modul: Periode (Jumlah) --}}
-                        <h3 class="text-base font-medium heading-display text-[#14140f]">
+                        <h3 class="text-base font-semibold text-[#14140f]">
                             Periode ({{ $semua_periode->count() }})
                         </h3>
-                        <p class="text-xs text-[#6e6e64]">Kelola data master periode akademik</p>
                     </div>
                 </div>
 
                 {{-- Interactive Search & Filter Controls --}}
                 <div class="flex flex-wrap items-center gap-3">
                     {{-- Search Box --}}
-                    <div class="relative">
-                        <i class="bi bi-search text-zinc-400 text-xs absolute left-3.5 top-2.5"></i>
+                    <div class="relative w-full sm:w-auto">
+                        <i data-lucide="search" class="size-3.5 text-zinc-400 absolute left-3.5 top-2.5 lu-anim lu-pop"></i>
                         <input type="text"
                                x-model="search"
                                placeholder="Cari periode atau singkatan..."
-                               class="pl-9 pr-3 py-1.5 text-xs rounded-full border border-[#fed7dc] bg-[#fdfafb] focus:bg-white focus:outline-none focus:border-[#f43f5e] w-48 sm:w-56 transition-all" />
+                               class="pl-9 pr-3 py-1.5 text-xs rounded-full border border-[#fed7dc] bg-[#fdfafb] focus:bg-white focus:outline-none focus:border-[#f43f5e] w-full sm:w-56 transition-colors" />
                     </div>
 
                     {{-- Status Filter Tabs --}}
@@ -89,9 +61,14 @@
                         </button>
                     </div>
 
+                    <a href="{{ route('laporan.periode') }}" target="_blank" rel="noopener" class="btn-pink-outline">
+                        <i data-lucide="printer" class="size-4 lu-anim lu-pop" aria-hidden="true"></i>
+                        <span>Cetak PDF</span>
+                    </a>
+
                     {{-- Tambah Data Button per Modul --}}
-                    <a href="{{ route('periode.create') }}" class="btn-pink-pill text-xs">
-                        <i class="bi bi-plus-lg text-xs" aria-hidden="true"></i>
+                    <a href="{{ route('periode.create') }}" class="btn-pink-primary">
+                        <i data-lucide="plus" class="size-3.5 lu-anim lu-pop" aria-hidden="true"></i>
                         <span>Tambah Data</span>
                     </a>
                 </div>
@@ -99,9 +76,9 @@
 
             {{-- Table View --}}
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
+                <table class="w-full text-left text-sm">
                     <thead>
-                        <tr class="bg-[#fcf6f7] border-b border-[#fed7dc] text-[#6e6e64] uppercase text-[10px] tracking-[0.1em]">
+                        <tr class="bg-[#fcf6f7] border-b border-[#fed7dc] text-[#6e6e64]  text-xs">
                             <th scope="col" class="py-3.5 px-5 w-14 text-center font-medium">#</th>
                             <th scope="col" class="py-3.5 px-5 font-medium">Nama Periode</th>
                             <th scope="col" class="py-3.5 px-5 font-medium">Singkatan</th>
@@ -113,25 +90,25 @@
                         @forelse ($semua_periode as $periode)
                             <tr class="hover:bg-rose-50/20 transition-colors"
                                 x-show="matches('{{ $periode->periode }}', '{{ $periode->singkatan }}', '{{ $periode->status ? '1' : '0' }}')">
-                                <td class="py-4 px-5 text-center font-mono text-[#6e6e64] text-[11px]">
+                                <td class="py-4 px-5 text-center font-mono text-[#6e6e64] text-xs">
                                     {{ $loop->iteration }}
                                 </td>
                                 <td class="py-4 px-5 font-medium text-[#14140f]">
                                     {{ $periode->periode }}
                                 </td>
                                 <td class="py-4 px-5">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-mono text-[11px] font-medium bg-[#fcf6f7] text-[#14140f] border border-[#fed7dc]">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-mono text-xs font-medium bg-[#fcf6f7] text-[#14140f] border border-[#fed7dc]">
                                         {{ $periode->singkatan }}
                                     </span>
                                 </td>
                                 <td class="py-4 px-5">
                                     @if ($periode->status)
-                                        <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">
                                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                             Aktif
                                         </span>
                                     @else
-                                        <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">
                                             <span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
                                             Tidak aktif
                                         </span>
@@ -142,13 +119,13 @@
                                         <a href="{{ route('periode.edit', $periode) }}"
                                            class="p-2 text-[#6e6e64] hover:text-[#f43f5e] hover:bg-rose-50 rounded-xl border border-[#fed7dc] transition-colors"
                                            aria-label="Ubah {{ $periode->periode }}" title="Ubah Periode">
-                                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                                            <i data-lucide="pencil" class="size-4 lu-anim lu-wiggle" aria-hidden="true"></i>
                                         </a>
                                         <button type="button"
                                                 onclick="document.getElementById('modal-hapus-{{ $periode->id }}').classList.remove('hidden')"
                                                 class="p-2 text-[#6e6e64] hover:text-red-600 hover:bg-red-50 rounded-xl border border-[#fed7dc] transition-colors"
                                                 aria-label="Hapus {{ $periode->periode }}" title="Hapus Periode">
-                                            <i class="bi bi-trash" aria-hidden="true"></i>
+                                            <i data-lucide="trash-2" class="size-4 lu-anim lu-shake" aria-hidden="true"></i>
                                         </button>
                                     </div>
                                     @include('periode.modal-hapus')
@@ -158,23 +135,14 @@
                             <tr>
                                 <td colspan="5" class="py-12 text-center text-[#6e6e64] text-xs">
                                     <div class="flex flex-col items-center justify-center gap-2">
-                                        <span class="w-10 h-10 rounded-full bg-rose-50 text-[#f43f5e] flex items-center justify-center text-lg">
-                                            <i class="bi bi-calendar-x"></i>
-                                        </span>
                                         <span class="font-medium">Belum ada data periode.</span>
-                                        <a href="{{ route('periode.create') }}" class="text-[#f43f5e] hover:underline text-xs">Tambah data pertama &rarr;</a>
+                                        <a href="{{ route('periode.create') }}" class="text-[#f43f5e] hover:underline text-xs">Tambah data pertama</a>
                                     </div>
                                 </td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
-            </div>
-
-            {{-- Table Footer Summary --}}
-            <div class="p-5 bg-[#fdfafb] border-t border-[#fed7dc]/80 flex items-center justify-between text-xs text-[#6e6e64]">
-                <span>Menampilkan seluruh data periode akademik</span>
-                <span class="font-medium text-[#14140f]">Total: {{ $semua_periode->count() }} Data</span>
             </div>
         </div>
     </div>

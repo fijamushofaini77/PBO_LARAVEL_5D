@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Periode;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class PeriodeController extends Controller
 {
@@ -88,5 +90,17 @@ class PeriodeController extends Controller
 
         return redirect()->route('periode.index')
             ->with('success', 'Periode berhasil dihapus.');
+    }
+
+    /**
+     * Tampilkan laporan periode sebagai PDF di tab browser.
+     */
+    public function cetak(): Response
+    {
+        $semua_periode = Periode::orderBy('singkatan')->get();
+
+        return Pdf::loadView('periode.cetak', compact('semua_periode'))
+            ->setPaper('a4', 'portrait')
+            ->stream('laporan-periode.pdf');
     }
 }

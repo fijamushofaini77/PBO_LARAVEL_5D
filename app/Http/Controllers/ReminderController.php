@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Enums\ReminderType;
 use App\Models\Medication;
 use App\Models\Reminder;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\Enum;
@@ -15,7 +14,7 @@ class ReminderController extends Controller
 {
     public function index(): View
     {
-        $user = User::first() ?? User::factory()->create();
+        $user = auth()->user();
         $reminders = Reminder::where('user_id', $user->id)
             ->with('medication')
             ->get();
@@ -25,7 +24,7 @@ class ReminderController extends Controller
 
     public function create(): View
     {
-        $user = User::first() ?? User::factory()->create();
+        $user = auth()->user();
         $medications = Medication::where('user_id', $user->id)->get();
 
         return view('reminders.create', compact('medications'));
@@ -33,7 +32,7 @@ class ReminderController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $user = User::first() ?? User::factory()->create();
+        $user = auth()->user();
 
         $data = $request->validate([
             'type' => ['required', new Enum(ReminderType::class)],
@@ -53,7 +52,7 @@ class ReminderController extends Controller
 
     public function edit(Reminder $reminder): View
     {
-        $user = User::first() ?? User::factory()->create();
+        $user = auth()->user();
         $medications = Medication::where('user_id', $user->id)->get();
 
         return view('reminders.edit', compact('reminder', 'medications'));

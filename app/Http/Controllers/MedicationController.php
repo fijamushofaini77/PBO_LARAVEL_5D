@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Enums\MedicationType;
 use App\Models\Medication;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\Enum;
@@ -14,7 +13,7 @@ class MedicationController extends Controller
 {
     public function index(): View
     {
-        $user = User::first() ?? User::factory()->create();
+        $user = auth()->user();
         $medications = Medication::where('user_id', $user->id)
             ->withCount('medicationLogs')
             ->get();
@@ -29,20 +28,22 @@ class MedicationController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $user = User::first() ?? User::factory()->create();
+        $user = auth()->user();
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'type' => ['required', new Enum(MedicationType::class)],
             'dosage' => ['required', 'string', 'max:50'],
+            'is_active' => ['required', 'boolean'],
         ], [
             'name.required' => 'Nama obat wajib diisi.',
             'type.required' => 'Jenis obat wajib dipilih.',
             'dosage.required' => 'Dosis pemakaian wajib diisi.',
+            'is_active.required' => 'Status konsumsi wajib dipilih.',
         ]);
 
         $data['user_id'] = $user->id;
-        $data['is_active'] = $request->boolean('is_active', true);
+        $data['is_active'] = $request->boolean('is_active');
 
         Medication::create($data);
 
@@ -61,6 +62,7 @@ class MedicationController extends Controller
             'name' => ['required', 'string', 'max:100'],
             'type' => ['required', new Enum(MedicationType::class)],
             'dosage' => ['required', 'string', 'max:50'],
+            'is_active' => ['required', 'boolean'],
         ]);
 
         $data['is_active'] = $request->boolean('is_active');

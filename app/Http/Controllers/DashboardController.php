@@ -6,10 +6,10 @@ use App\Enums\CyclePhase;
 use App\Models\Cycle;
 use App\Models\Medication;
 use App\Models\Periode;
+use App\Models\PeriodLog;
 use App\Models\Reminder;
 use App\Models\Symptom;
 use App\Models\SymptomLog;
-use App\Models\User;
 use App\Services\CyclePredictionService;
 use Carbon\Carbon;
 use Illuminate\View\View;
@@ -25,10 +25,7 @@ class DashboardController extends Controller
      */
     public function index(): View
     {
-        $user = User::first() ?? User::factory()->create([
-            'name' => 'Fija Mushofaini',
-            'email' => 'fijamushofaini77@gmail.com',
-        ]);
+        $user = auth()->user();
 
         $today = Carbon::today();
 
@@ -75,7 +72,20 @@ class DashboardController extends Controller
         $totalSymptoms = Symptom::count();
         $totalCycles = Cycle::where('user_id', $user->id)->count();
 
+        // 6. Data grafik intensitas aliran haid per hari (dashboard-01 chart-area-interactive)
+        $flowScores = ['spotting' => 1, 'light' => 2, 'medium' => 3, 'heavy' => 4];
+        $flowChart = PeriodLog::where('user_id', $user->id)
+            ->orderBy('log_date')
+            ->get()
+            ->map(fn (PeriodLog $log): array => [
+                'date' => $log->log_date->toDateString(),
+                'value' => $flowScores[$log->flow_level->value] ?? 0,
+                'label' => $log->flow_level->label(),
+            ])
+            ->values();
+
         return view('dashboard', compact(
+            'flowChart',
             'user',
             'today',
             'avgCycleLength',

@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Symptom;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class SymptomController extends Controller
 {
@@ -69,5 +71,17 @@ class SymptomController extends Controller
 
         return redirect()->route('symptoms.index')
             ->with('success', 'Gejala berhasil dihapus.');
+    }
+
+    /**
+     * Tampilkan laporan gejala sebagai PDF di tab browser.
+     */
+    public function cetak(): Response
+    {
+        $symptoms = Symptom::withCount('symptomLogs')->orderBy('name')->get();
+
+        return Pdf::loadView('symptoms.cetak', compact('symptoms'))
+            ->setPaper('a4', 'portrait')
+            ->stream('laporan-gejala.pdf');
     }
 }

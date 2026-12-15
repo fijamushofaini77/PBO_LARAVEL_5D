@@ -15,6 +15,16 @@ class PeriodeCrudTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->admin = User::factory()->admin()->create();
+        $this->actingAs($this->admin);
+    }
+
     public function test_can_view_periode_index_page(): void
     {
         Periode::factory()->create([
@@ -36,7 +46,7 @@ class PeriodeCrudTest extends TestCase
         $response = $this->get(route('periode.create'));
 
         $response->assertStatus(200);
-        $response->assertSee('Tambah Data Periode');
+        $response->assertSee('Form Tambah Periode');
     }
 
     public function test_can_store_new_periode(): void
@@ -131,13 +141,12 @@ class PeriodeCrudTest extends TestCase
         $response = $this->get(route('dashboard'));
 
         $response->assertStatus(200);
-        $response->assertSee('Dashboard Siklus Menstruasi');
-        $response->assertSee('Flo Engine');
+        $response->assertSee('Rata-rata siklus');
     }
 
     public function test_can_view_cycles_index_page(): void
     {
-        $user = User::factory()->create();
+        $user = $this->admin;
         Cycle::factory()->create(['user_id' => $user->id]);
 
         $response = $this->get(route('cycles.index'));
@@ -158,7 +167,7 @@ class PeriodeCrudTest extends TestCase
 
     public function test_can_view_medications_index_page(): void
     {
-        $user = User::factory()->create();
+        $user = $this->admin;
         Medication::factory()->create(['user_id' => $user->id, 'name' => 'Sangobion']);
 
         $response = $this->get(route('medications.index'));
@@ -169,7 +178,7 @@ class PeriodeCrudTest extends TestCase
 
     public function test_can_view_reminders_index_page(): void
     {
-        $user = User::factory()->create();
+        $user = $this->admin;
         Reminder::factory()->create(['user_id' => $user->id]);
 
         $response = $this->get(route('reminders.index'));
