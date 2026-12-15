@@ -8,7 +8,7 @@
     <link rel="icon" href="{{ asset('logo.svg') }}" type="image/svg+xml">
     <title>@hasSection('header_title')@yield('header_title') - @endif{{ config('app.name', 'Red Menstruasi') }}</title>
 
-    {{-- Fonts per docs/design --}}
+    {{-- Font Inter --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -80,7 +80,7 @@
                     </div>
                 @endif
 
-                {{-- Global Flash Alerts per docs/design --}}
+                {{-- Alert pesan session (layar kecil) --}}
                 @if (session('success'))
                     <div class="p-4 md:hidden rounded-lg bg-emerald-50/90 border border-emerald-200 text-emerald-900 flex items-center justify-between" role="alert">
                         <p class="text-sm text-emerald-800">{{ session('success') }}</p>

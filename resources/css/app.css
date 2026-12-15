@@ -5,7 +5,7 @@
 @source '../../storage/framework/views/*.php';
 
 :root {
-    /* Colors from docs/design adapted to Pink */
+    /* Warna tema pink */
     --color-pink-primary: #f43f5e;
     --color-pink-primary-hover: #e11d48;
     --color-pink-accent: #fb7185;
@@ -18,7 +18,7 @@
     --color-stone: #9e9193;
     --color-smoke: #c9bfc1;
 
-    /* Spacing & Radii per docs/design */
+    /* Spasi dan radius */
     --radius-cards: 12px;
     --radius-buttons: 28px;
     --radius-pills: 9999px;
@@ -42,7 +42,7 @@
     --color-border-ash: #e7dedf;
 }
 
-/* docs/design strict rules: no fuzzy box shadows, purely tonal contrast */
+/* Tanpa bayangan kabur, pemisah antar lapisan lewat kontras warna */
 .perk-card {
     background-color: #ffffff;
     border: 1px solid var(--color-border-pink);

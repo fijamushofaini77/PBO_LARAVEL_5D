@@ -152,9 +152,7 @@ database/
 ├── migrations/                       # Termasuk kolom `level` pada users
 ├── seeders/                          # DatabaseSeeder, UserSeeder, PeriodeSeeder, SymptomSeeder
 └── factories/
-docs/
-├── design/                           # Design tokens dan variabel
-└── progress/                         # Laporan progress
+docs/database/erd.md                  # ERD dan relasi Eloquent
 tests/Feature/                        # 47 test: periode, auth dan level, PDF, radiobutton, dll.
 ```
 

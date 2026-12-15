@@ -15,7 +15,7 @@
              }
          }">
 
-        {{-- Card Container (rounded-[28px], tonal contrast per docs/design) --}}
+        {{-- Card Container --}}
         <div class="perk-card bg-white overflow-hidden">
             {{-- Header Toolbar with Search & Filter Pills --}}
             <div class="p-6 border-b border-[#f3e3e6] flex flex-col md:flex-row md:items-center md:justify-between gap-4">
