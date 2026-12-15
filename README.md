@@ -126,36 +126,36 @@ Tidak ada halaman pendaftaran. Akun baru dibuat admin di menu Pengguna.
 
 ```
 app/
-├── Http/Controllers/
-│   ├── PeriodeController.php     # CRUD utama modul 5
-│   ├── DashboardController.php   # Dashboard metrics
-│   ├── CycleController.php
-│   ├── SymptomController.php
-│   ├── MedicationController.php
-│   └── ReminderController.php
-├── Models/
-│   ├── Periode.php               # Model tabel periode
-│   └── Cycle.php, Symptom.php, Medication.php, Reminder.php, User.php
+├── Http/
+│   ├── Controllers/
+│   │   ├── PeriodeController.php     # CRUD periode + cetak PDF (modul 5, 6)
+│   │   ├── SymptomController.php     # CRUD gejala + cetak PDF (modul 7)
+│   │   ├── AuthController.php        # Login dan logout (modul 10)
+│   │   ├── UserController.php        # Kelola pengguna, hanya admin (modul 10)
+│   │   ├── DashboardController.php   # Statistik dan data grafik
+│   │   └── CycleController.php, MedicationController.php, ReminderController.php
+│   └── Middleware/CekLevel.php       # Pembatas akses per level (alias `level`)
+└── Models/                           # Periode, Cycle, Symptom, Medication, Reminder, User
 resources/
 ├── views/
-│   ├── layouts/
-│   │   ├── app.blade.php                  # Layout utama + Alpine.js
-│   │   └── components/
-│   │       ├── sidebar.blade.php          # Shadcn sidebar-07
-│   │       └── header.blade.php          # Header + notifications
-│   ├── dashboard.blade.php                # Dashboard interaktif
-│   ├── periode/                           # CRUD periode (index, create, edit)
-│   ├── cycles/, symptoms/, medications/, reminders/
-└── css/app.css                            # Pink design tokens
+│   ├── layouts/                      # app.blade.php, components/sidebar, components/header
+│   ├── auth/login.blade.php
+│   ├── dashboard.blade.php
+│   ├── periode/, symptoms/           # CRUD + cetak.blade.php (PDF)
+│   ├── cycles/, medications/, reminders/
+│   ├── user/                         # Kelola pengguna
+│   └── laporan/layout.blade.php      # Kop, footer, dan tanda tangan laporan PDF
+├── css/app.css                       # Token tema pink, komponen, dropdown, toast
+└── js/app.js                         # Dropdown kustom dan toast
+public/logo.svg                       # Logo aplikasi
 database/
-├── migrations/                            # Semua migration termasuk periode
-├── seeders/DatabaseSeeder.php             # Rich seeder dengan data Fija
-└── factories/PeriodeFactory.php
+├── migrations/                       # Termasuk kolom `level` pada users
+├── seeders/                          # DatabaseSeeder, UserSeeder, PeriodeSeeder, SymptomSeeder
+└── factories/
 docs/
-├── design/                                # Design tokens & variables
-└── progress/P01-red-menstruasi.md         # Progress report
-tests/Feature/
-└── PeriodeCrudTest.php                    # 12 tests CRUD periode
+├── design/                           # Design tokens dan variabel
+└── progress/                         # Laporan progress
+tests/Feature/                        # 47 test: periode, auth dan level, PDF, radiobutton, dll.
 ```
 
 ---
